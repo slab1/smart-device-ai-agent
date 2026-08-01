@@ -34,6 +34,27 @@ An autonomous, multimodal AI Agent framework designed for smartphones, tablets, 
 
 ---
 
+## 🔮 Roadmap & Future Features
+
+Here are the upcoming capabilities planned for future releases of the framework:
+
+1. **On-Device Small Language Model (SLM) Integration**:
+   - Integrating **MLC-LLM** or **llama.cpp-android** to execute sub-tasks (such as UI classification and intent parsing) entirely on-device without cloud round-trips, ensuring zero-latency and complete privacy.
+
+2. **Decentralized Multi-Agent Mesh**:
+   - Enabling peer-to-peer communication between multiple smart devices (e.g., an Android tablet coordinating with an Android phone or smart speaker over local Wi-Fi / Bluetooth Low Energy) to divide complex multi-app tasks.
+
+3. **Advanced Shadow-Mode & Behavioral Cloning**:
+   - A passive background recording mode that logs user interactions to build personalized execution graphs, allowing the agent to pre-train custom workflows tailored to individual user habits.
+
+4. **End-to-End Encrypted Cloud Sync**:
+   - Secure synchronization of the agent's semantic memory vector database across multiple user-owned devices via zero-knowledge encrypted cloud relays.
+
+5. **Augmented Reality (AR) Overlay HUD**:
+   - Leveraging CameraX and Jetpack Compose to project real-time agent bounding boxes, visual feedback, and decision trees directly onto the device screen through a transparent system overlay.
+
+---
+
 ## 📂 Project Architecture
 
 ```text
