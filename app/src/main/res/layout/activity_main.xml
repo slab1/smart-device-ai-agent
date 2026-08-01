@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#F5F5F5">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Smart Agent Dashboard"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- Path Selection -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Operational Path"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <RadioGroup
+        android:id="@+id/pathRadioGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/white"
+        android:padding="12dp"
+        android:elevation="2dp"
+        android:layout_marginBottom="24dp">
+
+        <RadioButton
+            android:id="@+id/pathObserved"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="USER_OBSERVED (Safe Feedback)"
+            android:checked="true"/>
+        <RadioButton
+            android:id="@+id/pathReliability"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="RELIABILITY (Autonomous/Fast)"/>
+        <RadioButton
+            android:id="@+id/pathPersonalized"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PERSONALIZED (Memory Guided)"/>
+    </RadioGroup>
+
+    <!-- Security Tier -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Security Hierarchy"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <RadioGroup
+        android:id="@+id/securityRadioGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@android:color/white"
+        android:padding="12dp"
+        android:elevation="2dp"
+        android:layout_marginBottom="32dp">
+
+        <RadioButton
+            android:id="@+id/securityLocked"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LOCKED (Read-Only Vision)"
+            android:checked="true"/>
+        <RadioButton
+            android:id="@+id/securityProtected"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PROTECTED (Bio-Auth Guard)"/>
+        <RadioButton
+            android:id="@+id/securityUnrestricted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="UNRESTRICTED (Full Action)"/>
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/applyConfigBtn"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="APPLY SECURE CONFIG"
+        android:backgroundTint="#2196F3"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
+
+</LinearLayout>
