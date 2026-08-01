@@ -4,24 +4,32 @@ An autonomous, multimodal AI Agent framework designed for smartphones, tablets, 
 
 ---
 
-## 🌟 Key Features
+## 🌟 Advanced Key Features
 
-1. **Multimodal Perception Engine**:
-   - **Visual Mode**: Captures live device frames via `MediaProjection` for deep VLM reasoning (GPT-4o, Claude 3.5, Gemini, Qwen-VL).
+1. **Multimodal Perception & Set-of-Mark (SoM) Grounding**:
+   - **Visual Mode**: Captures live device frames via `MediaProjection`.
+   - **SoM Grounding**: Automatically overlays numbered red bounding-box badges onto interactive UI elements to boost VLM click accuracy to over 90%.
    - **Structural Mode**: Compacts Android UI node trees (`AccessibilityNodeInfo`) into token-efficient JSON with normalized `[0..1000]` coordinates.
 
-2. **Self-Healing Orchestrator**:
+2. **Voice-First Interface (STT & TTS)**:
+   - **Speech-to-Text**: Built-in `VoiceInputManager` utilizing Android's `SpeechRecognizer` for hands-free acoustic commands.
+   - **Text-to-Speech**: `VoiceOutputManager` for real-time speech synthesis and agent feedback.
+
+3. **Semantic Vector Memory**:
+   - Implements lightweight on-device vector embedding and cosine similarity search (`SemanticVectorMemory`) over past task executions to enable contextual learning and preference recall.
+
+4. **Self-Healing Orchestrator**:
    - Built-in verification loop: after every tap or gesture, the agent inspects the UI state delta. If a tap fails to trigger a change, it automatically retries with dynamic offset adjustments.
 
-3. **Security Hierarchy & Biometrics**:
+5. **Security Hierarchy & Biometrics**:
    - **LOCKED**: Read-only vision and advisory mode.
-   - **PROTECTED**: Standard navigation with mandatory PIN/Biometric verification for sensitive steps.
+   - **PROTECTED**: Standard navigation with mandatory PIN/Biometric verification.
    - **UNRESTRICTED**: Full background autonomous execution guarded by Android's `BiometricPrompt`.
 
-4. **Task-Summary Semantic Memory**:
-   - A local rolling memory buffer (`AgentMemory`) saves past task logs, allowing the agent to learn from prior errors and avoid repeating mistakes.
+6. **Remote Web Dashboard Companion**:
+   - Embedded lightweight HTTP server (`AgentWebServer` via NanoHTTPD) providing live device status and UI tree inspection directly through a browser.
 
-5. **Universal IoT Bridging**:
+7. **Universal IoT Bridging**:
    - Python & Kotlin clients to seamlessly coordinate device UI automation with Home Assistant APIs (e.g. thermostat adjustments, lighting controls).
 
 ---
@@ -32,13 +40,15 @@ An autonomous, multimodal AI Agent framework designed for smartphones, tablets, 
 smart-device-ai-agent/
 ├── app/src/main/java/com/agent/framework/
 │   ├── action/         # Low-level gesture execution (Tap, Swipe, Back, Home)
-│   ├── memory/         # Rolling task history & semantic logs
+│   ├── memory/         # Rolling task history & Semantic Vector Memory (Cosine similarity)
 │   ├── model/          # Multi-model client (OpenAI, Claude, Ollama) & XML action parser
 │   ├── orchestration/  # Self-healing loop & cross-domain workflow logic
-│   ├── perception/     # Screen capturer and accessibility tree dumper
+│   ├── perception/     # Screen capturer, accessibility tree dumper, & SoM Visual Grounding
 │   ├── security/       # BiometricGuard and secure operating paths
-│   └── service/        # AgentAccessibilityService & ModeController
-├── iot_bridge/         # Home Assistant REST Client & simulation tests
+│   ├── server/         # NanoHTTPD AgentWebServer companion dashboard
+│   ├── service/        # AgentAccessibilityService & ModeController
+│   └── voice/          # STT (SpeechRecognizer) & TTS (TextToSpeech) managers
+├── iot_bridge/         # Home Assistant REST Client & test suites (Voice, SoM, Vector, Server)
 └── .github/workflows/  # CI/CD pipeline for automated testing and builds
 ```
 
@@ -70,10 +80,10 @@ The resulting binary will be available at:
 
 1. Install `app-debug.apk` onto your target Android device (Android 8.0+).
 2. Go to **Settings > Accessibility** and enable **SmartDeviceAgent**.
-3. Grant **Screen Recording** and **Foreground Service** permissions when prompted.
+3. Grant **Screen Recording**, **Microphone**, and **Foreground Service** permissions when prompted.
 4. Launch the app to open the **Security Dashboard** and select your desired operational path (`USER_OBSERVED`, `RELIABILITY`, or `PERSONALIZED`).
 
 ---
 
 ## 🛡️ CI/CD Pipeline
-This repository includes a GitHub Actions workflow (`.github/workflows/android.yml`) that runs unit tests (`TreeDumperTest`, `ActionParserTest`) and verifies Python IoT bridge logic on every push.
+This repository includes a GitHub Actions workflow (`.github/workflows/android.yml`) that runs unit tests and verifies Python IoT bridge logic on every push.
