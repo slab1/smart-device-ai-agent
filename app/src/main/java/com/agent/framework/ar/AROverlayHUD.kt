@@ -10,9 +10,11 @@ import android.widget.TextView
  * AR Overlay HUD: Projects agent bounding boxes and execution status
  * directly over system windows using a transparent system overlay.
  */
-class AROverlayHUD(private val context: Context) {
+class AROverlayHUD(context: Context) {
 
-    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    // FIX 4: Use ApplicationContext to prevent Activity leak
+    private val appContext = context.applicationContext
+    private val windowManager = appContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var overlayView: TextView? = null
 
     fun showHUD(statusText: String) {
@@ -32,7 +34,7 @@ class AROverlayHUD(private val context: Context) {
             y = 100
         }
 
-        overlayView = TextView(context).apply {
+        overlayView = TextView(appContext).apply {
             text = statusText
             setTextColor(android.graphics.Color.GREEN)
             setBackgroundColor(android.graphics.Color.parseColor("#99000000"))

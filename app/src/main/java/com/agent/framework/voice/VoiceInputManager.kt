@@ -6,24 +6,25 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import java.lang.ref.WeakReference
 import java.util.Locale
 
-class VoiceInputManager(private val context: Context, private val onResult: (String) -> Unit) {
+class VoiceInputManager(context: Context, private val onResult: (String) -> Unit) {
 
+    // FIX 1: Use ApplicationContext to prevent Activity leaks
+    private val appContext = context.applicationContext
     private var speechRecognizer: SpeechRecognizer? = null
 
     init {
-        if (SpeechRecognizer.isRecognitionAvailable(context)) {
-            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
+        if (SpeechRecognizer.isRecognitionAvailable(appContext)) {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(appContext)
             speechRecognizer?.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {}
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
-                override fun onError(error: Int) {
-                    // Handle error or restart listening
-                }
+                override fun onError(error: Int) {}
                 override fun onResults(results: Bundle?) {
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     if (!matches.isNullOrEmpty()) {
@@ -49,6 +50,8 @@ class VoiceInputManager(private val context: Context, private val onResult: (Str
     }
 
     fun destroy() {
+        // FIX 1: Fully release listener + recognizer to prevent listener leak
+        speechRecognizer?.setRecognitionListener(null)
         speechRecognizer?.destroy()
         speechRecognizer = null
     }

@@ -13,6 +13,7 @@ class SmartAgentManager(private val screenWidth: Int, private val screenHeight: 
 
     private val handler = Handler(Looper.getMainLooper())
     private var lastUiState: JSONObject? = null
+    private var pendingCallback: Runnable? = null
 
     fun verifyAction(onResult: (Boolean) -> Unit) {
         val service = AgentAccessibilityService.getInstance()
@@ -21,18 +22,30 @@ class SmartAgentManager(private val screenWidth: Int, private val screenHeight: 
             return
         }
 
-        // Wait for UI to settle
-        handler.postDelayed({
+        val runnable = Runnable {
             val currentUiState = TreeDumper.dumpTree(service.rootInActiveWindow, screenWidth, screenHeight)
-            
+
             if (lastUiState == null) {
                 lastUiState = currentUiState
-                onResult(true) // Nothing to compare against yet
+                onResult(true)
             } else {
                 val isChanged = !currentUiState.toString().equals(lastUiState.toString())
                 lastUiState = currentUiState
                 onResult(isChanged)
             }
-        }, 800) // Verification delay
+        }
+
+        pendingCallback = runnable
+        handler.postDelayed(runnable, 800)
+    }
+
+    /**
+     * FIX 5: Must be called when the manager is no longer needed (e.g., onDestroy).
+     * Removes all pending handler messages to prevent memory leaks.
+     */
+    fun destroy() {
+        handler.removeCallbacksAndMessages(null)
+        pendingCallback = null
+        lastUiState = null
     }
 }

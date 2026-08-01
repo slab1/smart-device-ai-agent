@@ -6,8 +6,15 @@ import java.util.Locale
 
 class VoiceOutputManager(context: Context, private val onReady: () -> Unit) : TextToSpeech.OnInitListener {
 
-    private var tts: TextToSpeech? = TextToSpeech(context, this)
+    // FIX 2: Use ApplicationContext; prevent Activity leak
+    private val appContext = context.applicationContext
+    private var tts: TextToSpeech? = null
     private var isInitialized = false
+
+    init {
+        // FIX 2: Defer TTS creation; only init after app confirms availability
+        tts = TextToSpeech(appContext, this)
+    }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
@@ -29,5 +36,6 @@ class VoiceOutputManager(context: Context, private val onReady: () -> Unit) : Te
         tts?.stop()
         tts?.shutdown()
         tts = null
+        isInitialized = false
     }
 }

@@ -12,7 +12,8 @@ import kotlin.concurrent.thread
 class AgentMeshNetwork(private val nodeId: String, private val port: Int = 8888) {
 
     private var isRunning = false
-    private lateinit var socket: DatagramSocket
+    // FIX 3: Use nullable instead of lateinit to prevent UninitializedPropertyAccessException
+    private var socket: DatagramSocket? = null
 
     fun startListening(onTaskReceived: (String, String) -> Unit) {
         isRunning = true
@@ -22,7 +23,7 @@ class AgentMeshNetwork(private val nodeId: String, private val port: Int = 8888)
                 val buffer = ByteArray(1024)
                 while (isRunning) {
                     val packet = DatagramPacket(buffer, buffer.size)
-                    socket.receive(packet)
+                    socket?.receive(packet)
                     val message = String(packet.data, 0, packet.length)
                     val json = JSONObject(message)
                     
@@ -61,8 +62,12 @@ class AgentMeshNetwork(private val nodeId: String, private val port: Int = 8888)
 
     fun stop() {
         isRunning = false
-        if (::socket.isInitialized && !socket.isClosed) {
-            socket.close()
+        // FIX 3: Safe null check instead of ::socket.isInitialized (lateinit)
+        socket?.let {
+            if (!it.isClosed) {
+                it.close()
+            }
         }
+        socket = null
     }
 }

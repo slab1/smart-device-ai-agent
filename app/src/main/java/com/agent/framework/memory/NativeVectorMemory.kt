@@ -28,10 +28,13 @@ class NativeVectorMemory(private val context: Context) {
 
     fun storeVector(id: String, embedding: FloatArray) {
         val blob = embedding.map { it }.toByteArray(4)
+        // FIX 6: Close SQLiteStatement after use
         val stmt = db?.compileStatement("INSERT INTO vec_items(id, embedding) VALUES (?, ?)")
-        stmt?.bindString(1, id)
-        stmt?.bindBlob(2, blob)
-        stmt?.executeInsert()
+        stmt?.use {
+            it.bindString(1, id)
+            it.bindBlob(2, blob)
+            it.executeInsert()
+        }
     }
 
     fun searchSimilar(embedding: FloatArray, k: Int = 5): List<String> {

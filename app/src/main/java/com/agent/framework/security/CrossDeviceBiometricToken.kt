@@ -2,9 +2,8 @@ package com.agent.framework.security
 
 import com.agent.framework.mesh.AgentMeshNetwork
 import com.agent.framework.service.AgentModeController
-import java.util.UUID
+import java.util.Base64
 import kotlin.concurrent.thread
-import kotlin.math.abs
 
 /**
  * Cross-device biometric session tokens via Bluetooth/BLE proximity.
@@ -26,6 +25,9 @@ class CrossDeviceBiometricBridge(
 
     private var currentToken: String? = null
     private var tokenIssuedAt: Long = 0L
+    // FIX 7: Volatile flag to allow clean shutdown of the watchdog thread
+    @Volatile private var watchdogRunning = false
+    private var watchdogThread: Thread? = null
 
     /**
      * Call this after successful BiometricPrompt.AuthenticationResult.
@@ -39,7 +41,9 @@ class CrossDeviceBiometricBridge(
         meshNetwork.broadcastTask("ENTER_UNRESTRICTED:$token")
 
         // Start proximity watchdog
-        thread(isDaemon = true) { proximityWatchdog() }
+        // FIX 7: Track thread + use volatile flag for clean shutdown
+        watchdogRunning = true
+        watchdogThread = thread(isDaemon = true) { proximityWatchdog() }
     }
 
     /**
@@ -52,15 +56,27 @@ class CrossDeviceBiometricBridge(
     }
 
     private fun proximityWatchdog() {
-        while (true) {
+        // FIX 7: Check volatile flag instead of `while(true)` for clean exit
+        while (watchdogRunning) {
             Thread.sleep(30_000L)
             if (System.currentTimeMillis() - tokenIssuedAt > TOKEN_VALIDITY_SECONDS * 1000L) {
-                // Token expired: revert all
                 meshNetwork.broadcastTask("revoke_unrestricted")
                 modeController.setCurrentTier(AgentModeController.Tier.LOCKED)
                 break
             }
         }
+    }
+
+    /**
+     * FIX 7: Clean shutdown method to stop the watchdog thread and clear state.
+     * Call this from onDestroy or when the user logs out.
+     */
+    fun destroy() {
+        watchdogRunning = false
+        watchdogThread?.interrupt()
+        watchdogThread = null
+        currentToken = null
+        tokenIssuedAt = 0L
     }
 
     private fun signToken(deviceId: String, timestamp: Long): String {
@@ -69,7 +85,7 @@ class CrossDeviceBiometricBridge(
             .encodeToString("$deviceId:$timestamp:signature_placeholder".toByteArray())
     }
 
-    private fun isTokenValid(signedToken: String): Boolean {
+    private fun validateToken(senderId: String, signedToken: String): Boolean {
         return currentToken == signedToken &&
             (System.currentTimeMillis() - tokenIssuedAt < TOKEN_VALIDITY_SECONDS * 1000L)
     }
